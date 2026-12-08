@@ -147,3 +147,32 @@ A --> B`
 }
 
 // Sequence diagram tests moved to sequence_test.go
+
+// TestDrawFanInWithCompactSpacingDoesNotPanic covers a fan-in graph with wide
+// labels. Routed edges can run one row past the canvas that was sized from the
+// node extents, and drawLine used to index out of range there. This is the
+// compact-spacing (padding 1) pass that --max-width falls back to.
+func TestDrawFanInWithCompactSpacingDoesNotPanic(t *testing.T) {
+	label := strings.Repeat("x", 40)
+	var sb strings.Builder
+	sb.WriteString("flowchart TD\n")
+	for _, n := range "ABCDEFGH" {
+		sb.WriteString("    " + string(n) + "[\"" + label + "\"]\n")
+	}
+	for _, e := range []string{"A --> C", "A --> D", "B --> E", "E --> F", "D --> G", "C --> H", "F --> H"} {
+		sb.WriteString("    " + e + "\n")
+	}
+	for _, useAscii := range []bool{false, true} {
+		properties, err := Parse(sb.String(), "cli")
+		if err != nil {
+			t.Fatalf("Parse: %v", err)
+		}
+		properties.paddingX = 1
+		properties.paddingY = 1
+		properties.useAscii = useAscii
+		out := Draw(properties)
+		if got := strings.Count(out, label); got != 8 {
+			t.Errorf("useAscii=%v: expected 8 node labels in output, got %d", useAscii, got)
+		}
+	}
+}
