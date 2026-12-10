@@ -608,6 +608,15 @@ func (g *graph) draw() *drawing {
 			g.drawNode(node)
 		}
 	}
+	// The edge router can send a path through grid cells beyond the node
+	// extents the canvas was sized from. Grow the canvas to cover every path
+	// cell so the per-edge drawings (copies of it) never index past the end.
+	for _, edge := range g.edges {
+		for _, c := range edge.path {
+			dc := g.edgeDrawingCoord(edge, c)
+			g.drawing.increaseSize(dc.x, dc.y)
+		}
+	}
 	lineDrawings := []*drawing{}
 	cornerDrawings := []*drawing{}
 	arrowHeadDrawings := []*drawing{}
