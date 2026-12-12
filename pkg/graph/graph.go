@@ -328,10 +328,9 @@ func (g *graph) createMapping() {
 		g.nodes[n.index].setCoord(&dc)
 		g.nodes[n.index].setDrawing(*g)
 	}
-	g.setDrawingSizeToGridConstraints()
-
 	// Calculate subgraph bounding boxes after nodes are positioned
 	g.calculateSubgraphBoundingBoxes()
+	g.setDrawingSizeToGridConstraints()
 
 	// Offset everything if subgraphs have negative coordinates
 	g.offsetDrawingForSubgraphs()
@@ -451,6 +450,7 @@ func (g *graph) ensureSubgraphSpacing() {
 			rootSubgraphs = append(rootSubgraphs, sg)
 		}
 	}
+	g.spaceSubgraphColumns(rootSubgraphs)
 
 	// Check each pair of root subgraphs for overlaps
 	for i := 0; i < len(rootSubgraphs); i++ {
@@ -491,6 +491,52 @@ func (g *graph) ensureSubgraphSpacing() {
 				}
 			}
 		}
+	}
+}
+
+// Widen the grid between side-by-side frames before trimming their bounds.
+// Moving just the border can leave a title or node outside its own frame.
+func (g *graph) spaceSubgraphColumns(roots []*subgraph) {
+	if len(roots) < 2 {
+		return
+	}
+	starts := map[int][]*subgraph{}
+	ends := map[*subgraph]int{}
+	lastColumn := 0
+	for _, sg := range roots {
+		first, last := sg.nodes[0].gridCoord.x, sg.nodes[0].gridCoord.x
+		for _, n := range sg.nodes[1:] {
+			first = Min(first, n.gridCoord.x)
+			last = Max(last, n.gridCoord.x)
+		}
+		starts[first] = append(starts[first], sg)
+		ends[sg] = last
+		lastColumn = Max(lastColumn, last)
+	}
+
+	// An earlier gap can also separate a later pair. Track the cumulative
+	// shift at each column so that shared space is counted just once.
+	offset := make([]int, lastColumn+1)
+	for column := 1; column <= lastColumn; column++ {
+		offset[column] = offset[column-1]
+		for _, right := range starts[column] {
+			for left, end := range ends {
+				if end < column && left.maxY >= right.minY && right.maxY >= left.minY {
+					offset[column] = Max(offset[column], offset[end]+left.maxX+2-right.minX)
+				}
+			}
+		}
+		g.columnWidth[column-1] += offset[column] - offset[column-1]
+	}
+	if offset[lastColumn] == 0 {
+		return
+	}
+	for _, n := range g.nodes {
+		dc := g.gridToDrawingCoord(*n.gridCoord, nil)
+		n.setCoord(&dc)
+	}
+	for _, sg := range roots {
+		g.calculateSubgraphBoundingBox(sg)
 	}
 }
 

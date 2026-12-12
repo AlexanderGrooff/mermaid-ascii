@@ -1,0 +1,24 @@
+graph LR
+subgraph Frontend application workspace title
+    A
+end
+subgraph B2
+    B
+end
+subgraph Service backend title
+    C
+end
+A --> B
+B --> C
+---
+┌────────────────────────────────────┐ ┌───────┐ ┌─────────────────────┐
+│Frontend application workspace title│ │  B2   │ │Service backend title│
+│                                    │ │       │ │                     │
+│                                    │ │       │ │                     │
+│               ┌───┐                │ │ ┌───┐ │ │        ┌───┐        │
+│               │   │                │ │ │   │ │ │        │   │        │
+│               │ A ├────────────────┼─┼►│ B ├─┼─┼───────►│ C │        │
+│               │   │                │ │ │   │ │ │        │   │        │
+│               └───┘                │ │ └───┘ │ │        └───┘        │
+│                                    │ │       │ │                     │
+└────────────────────────────────────┘ └───────┘ └─────────────────────┘

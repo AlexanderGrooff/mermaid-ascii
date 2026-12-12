@@ -1,0 +1,19 @@
+graph LR
+subgraph Super Cool Frontend
+    UI
+end
+subgraph Backend
+    UI --> API
+end
+---
++-------------------+ +---------+
+|Super Cool Frontend| | Backend |
+|                   | |         |
+|                   | |         |
+|      +----+       | | +-----+ |
+|      |    |       | | |     | |
+|      | UI |---------->| API | |
+|      |    |       | | |     | |
+|      +----+       | | +-----+ |
+|                   | |         |
++-------------------+ +---------+
