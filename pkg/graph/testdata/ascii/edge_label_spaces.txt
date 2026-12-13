@@ -1,0 +1,8 @@
+graph LR
+A -->|a long label| B
+---
++---+               +---+
+|   |               |   |
+| A |-a long label->| B |
+|   |               |   |
++---+               +---+
