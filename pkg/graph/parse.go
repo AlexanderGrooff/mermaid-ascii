@@ -237,6 +237,19 @@ func parseNode(line string) textNode {
 	return textNode{name: name, label: newGraphLabel(labelText), styleClass: styleClass}
 }
 
+// ignoredStatementRegex matches flowchart statements that only style or
+// annotate the graph and have no ASCII rendering. They are skipped rather
+// than drawn as nodes named after the whole line.
+var ignoredStatementRegex = regexp.MustCompile(`^(style|linkStyle|class|click|direction|accTitle|accDescr)\b`)
+
+// isNodeID reports whether name can be the id of a node declared on a
+// line of its own: no blanks and no link operator, which a line that is
+// neither an edge nor a node leaves in it.
+func isNodeID(name string) bool {
+	return name != "" && !strings.ContainsAny(name, " \t") &&
+		!strings.Contains(name, "--") && !strings.Contains(name, "==") && !strings.Contains(name, "-.")
+}
+
 func parseStyleClass(matchedLine []string) (styleClass, error) {
 	if len(matchedLine) < 2 {
 		return styleClass{}, errors.New("classDef requires a class name and styles")
@@ -681,8 +694,15 @@ func Parse(mermaid, styleType string) (*Properties, error) {
 			if classDefRegex.MatchString(trimmedLine) {
 				return &properties, err
 			}
+			if ignoredStatementRegex.MatchString(trimmedLine) {
+				log.Debugf("Ignoring statement %q, which has no ASCII rendering", trimmedLine)
+				continue
+			}
 			log.Debugf("Parsing remaining text to node %v", line)
 			node := parseNode(line)
+			if !isNodeID(node.name) {
+				return &properties, fmt.Errorf("cannot parse %q: it is neither an edge nor a node", trimmedLine)
+			}
 			addNode(node, properties.data, properties.nodeSpecs)
 		} else {
 			// Ensure all returned nodes are in the map

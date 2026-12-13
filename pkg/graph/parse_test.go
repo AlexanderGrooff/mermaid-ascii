@@ -703,3 +703,25 @@ A --> C`
 		}
 	})
 }
+
+func TestParseSkipsStylingStatements(t *testing.T) {
+	properties, err := Parse("graph LR\nA --> B\nstyle A fill:#f00\nclass B foo\nlinkStyle 0 stroke:red\nclick A callback\nC[a lone node]", "cli")
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	var names []string
+	for el := properties.data.Front(); el != nil; el = el.Next() {
+		names = append(names, el.Key)
+	}
+	if got := fmt.Sprint(names); got != "[A B C]" {
+		t.Errorf("nodes = %s, want [A B C]: a styling statement became a node", got)
+	}
+}
+
+func TestParseRejectsLineThatIsNeitherEdgeNorNode(t *testing.T) {
+	for _, line := range []string{"foo bar baz", "A -->", "A-->"} {
+		if _, err := Parse("graph LR\nA --> B\n"+line, "cli"); err == nil {
+			t.Errorf("Parse accepted %q", line)
+		}
+	}
+}
