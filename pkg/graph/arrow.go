@@ -417,7 +417,7 @@ func (g *graph) drawArrowLabel(e *edge) *drawing {
 
 	if e.fanout {
 		x, _, y := g.fanoutLabelBounds(e)
-		d.drawText(drawingCoord{x: x, y: y}, e.text)
+		d.drawLabelText(drawingCoord{x: x, y: y}, e.text)
 		return d
 	}
 
@@ -486,5 +486,5 @@ func (d *drawing) drawTextOnLine(line []drawingCoord, label string) {
 	middleX := minX + (maxX-minX)/2
 	middleY := minY + (maxY-minY)/2
 	startLabelCoord := drawingCoord{x: middleX - len(label)/2, y: middleY}
-	d.drawText(startLabelCoord, label)
+	d.drawLabelText(startLabelCoord, label)
 }

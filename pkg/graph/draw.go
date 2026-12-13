@@ -110,6 +110,34 @@ func drawTextCells(d *drawing, start drawingCoord, text string, style func(strin
 	}
 }
 
+// labelSpace stands for a blank inside an edge label while the label
+// drawings are merged: mergeDrawings skips " " cells, so a plain blank
+// would let the edge line under the label show through it ("-a-long-label->").
+// graph.draw turns it back into a blank once the labels are merged.
+const labelSpace = "\x00"
+
+// drawLabelText draws an edge label, its blanks as labelSpace.
+func (d *drawing) drawLabelText(start drawingCoord, text string) {
+	d.increaseSize(start.x+runewidth.StringWidth(text), start.y)
+	drawTextCells(d, start, text, func(value string) string {
+		if value == " " {
+			return labelSpace
+		}
+		return value
+	})
+}
+
+// clearLabelSpaces turns the labelSpace cells back into blanks.
+func (d *drawing) clearLabelSpaces() {
+	for x := range *d {
+		for y := range (*d)[x] {
+			if (*d)[x][y] == labelSpace {
+				(*d)[x][y] = " "
+			}
+		}
+	}
+}
+
 func (d *drawing) drawText(start drawingCoord, text string) {
 	// Increase dimensions if necessary. Use the visual width so multibyte
 	// (e.g. Cyrillic, CJK) runes reserve the correct number of cells.

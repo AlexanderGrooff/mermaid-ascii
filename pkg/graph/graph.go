@@ -649,6 +649,7 @@ func (g *graph) draw() *drawing {
 	g.drawing = g.mergeDrawings(g.drawing, drawingCoord{0, 0}, arrowHeadDrawings...)
 	g.drawing = g.mergeDrawings(g.drawing, drawingCoord{0, 0}, boxStartDrawings...)
 	g.drawing = g.mergeDrawings(g.drawing, drawingCoord{0, 0}, labelDrawings...)
+	g.drawing.clearLabelSpaces()
 
 	// Draw subgraph labels LAST so they don't get overwritten by arrows
 	g.drawSubgraphLabels()
