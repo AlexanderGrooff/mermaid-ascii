@@ -112,7 +112,7 @@ func (g *graph) drawArrow(from gridCoord, to gridCoord, e *edge) (*drawing, *dra
 	log.Debugf("Drawing arrow from %v to %v with path %v", from, to, e.path)
 	dLabel := g.drawArrowLabel(e)
 	dPath, linesDrawn, lineDirs := g.drawPath(e)
-	dBoxStart := g.drawBoxStart(e.path, linesDrawn[0], e.stroke)
+	dBoxStart := g.drawBoxStart(e, e.stroke)
 	skipHead := e.head == headNone
 	if skipHead && len(linesDrawn) > 0 {
 		// headNone (open links like ---) has no arrowhead glyph to mark the
@@ -202,9 +202,15 @@ func (g *graph) drawPath(e *edge) (*drawing, [][]drawingCoord, []direction) {
 	return d, linesDrawn, lineDirs
 }
 
-func (g *graph) drawBoxStart(path []gridCoord, firstLine []drawingCoord, stroke edgeStroke) *drawing {
+// drawBoxStart marks where the edge leaves its source box with a junction
+// glyph on the box border: the drawing coordinate of the path's first
+// cell. Taking it from the first line drawn instead puts the glyph inside
+// the box when that line is too short to be drawn, as a self-loop's first
+// segment is with a small paddingY.
+func (g *graph) drawBoxStart(e *edge, stroke edgeStroke) *drawing {
 	d := *(copyCanvas(g.drawing))
-	from := firstLine[0]
+	path := e.path
+	from := g.edgeDrawingCoord(e, path[0])
 	dir := determineDirection(genericCoord(path[0]), genericCoord(path[1]))
 	log.Debugf("Drawing box start at %v with direction %v for line %v", from, dir, path)
 
@@ -221,13 +227,13 @@ func (g *graph) drawBoxStart(path []gridCoord, firstLine []drawingCoord, stroke 
 
 	switch dir {
 	case Up:
-		d[from.x][from.y+1] = "┴"
+		d[from.x][from.y] = "┴"
 	case Down:
-		d[from.x][from.y-1] = "┬"
+		d[from.x][from.y] = "┬"
 	case Left:
-		d[from.x+1][from.y] = "┤"
+		d[from.x][from.y] = "┤"
 	case Right:
-		d[from.x-1][from.y] = "├"
+		d[from.x][from.y] = "├"
 	}
 	return &d
 }
