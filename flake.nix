@@ -32,7 +32,7 @@
         packages.default = pkgs.buildGoModule {
           name = "mermaid-ascii";
           src = ./.;
-          vendorHash = "sha256-S/K6W8KC6YzwZPioucoiwOMd29LPv0J22T3MS0X+W5g=";
+          vendorHash = "sha256-XALgQVcpUyz/iPLB9tBCRzzr5uVltYdfPOL3yPa1ZU4=";
         };
       }
     );

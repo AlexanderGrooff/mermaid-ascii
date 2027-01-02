@@ -23,3 +23,14 @@ func TestResolveMaxWidth(t *testing.T) {
 		t.Errorf("non-terminal auto error = %v", err)
 	}
 }
+
+func TestZshCompletionRegistersWhenSourced(t *testing.T) {
+	var script strings.Builder
+	if err := rootCmd.GenZshCompletion(&script); err != nil {
+		t.Fatal(err)
+	}
+	// The #compdef header only registers scripts found on fpath by compinit.
+	if !strings.Contains(script.String(), "\ncompdef _mermaid-ascii mermaid-ascii\n") {
+		t.Fatal("sourcing the zsh script does not register completion for mermaid-ascii")
+	}
+}
